@@ -299,6 +299,7 @@
       }
 
       function fallbackCopy(text) {
+        var previous = document.activeElement;
         var area = document.createElement("textarea");
         area.value = text;
         area.setAttribute("readonly", "");
@@ -307,15 +308,19 @@
         area.style.left = "0";
         area.style.opacity = "0";
         document.body.appendChild(area);
-        area.focus();
-        area.select();
         var ok = false;
         try {
+          area.focus();
+          area.select();
           ok = document.execCommand("copy");
         } catch (err) {
           ok = false;
+        } finally {
+          document.body.removeChild(area);
+          if (previous && previous !== area && typeof previous.focus === "function" && document.contains(previous)) {
+            previous.focus();
+          }
         }
-        document.body.removeChild(area);
         return ok;
       }
     })();
